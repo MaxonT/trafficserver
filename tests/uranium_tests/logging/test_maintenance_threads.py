@@ -25,11 +25,13 @@ def test_maintenance_threads(ats_factory: ATSFactory) -> None:
     :param ats_factory: Factory for the Traffic Server instance.
     """
     ats = ats_factory.create("maintenance")
-    ats.records.update({
-        "proxy.config.diags.debug.enabled": 1,
-        "proxy.config.diags.debug.tags": "log|server",
-        "proxy.config.memory.max_usage": 1099511627776,
-    })
+    ats.records.update(
+        {
+            "proxy.config.diags.debug.enabled": 1,
+            "proxy.config.diags.debug.tags": "log|server",
+            "proxy.config.memory.max_usage": 1099511627776,
+        }
+    )
     ats.remap_config.add_line("map / http://127.0.0.1:8080")
     ats.start()
     for message in ("in DiagsLogContinuation, checking on diags.log", "memory usage - current rss:"):
