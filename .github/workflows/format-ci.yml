@@ -1,0 +1,23 @@
+name: Maintenance formatting
+on:
+  push:
+    branches: ['tmp/ci-*']
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install configure dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libmagick++-dev libncurses-dev libpcre2-dev libbrotli-dev libluajit-5.1-dev luajit libjansson-dev libcjose-dev libmaxminddb-dev libgeoip-dev ninja-build cmake libzstd-dev liblz4-dev
+      - name: Run project format target and verify changed files
+        run: |
+          sha256sum src/traffic_server/traffic_server.cc tests/uranium_tests/logging/test_maintenance_threads.py > /tmp/maintenance-before.sha256
+          cmake -S . -B build --preset urtest -DENABLE_EXAMPLE=OFF -DBUILD_EXPERIMENTAL_PLUGINS=OFF
+          cmake --build build --target format
+          sha256sum -c /tmp/maintenance-before.sha256
