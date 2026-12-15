@@ -1,0 +1,26 @@
+name: Maintenance command-mode regression
+on:
+  push:
+    branches: ['tmp/ci-*']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: astral-sh/setup-uv@v6
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libmagick++-dev libncurses-dev libpcre2-dev libbrotli-dev libluajit-5.1-dev luajit libjansson-dev libcjose-dev libmaxminddb-dev libgeoip-dev ninja-build cmake libzstd-dev liblz4-dev
+      - name: Configure
+        run: cmake -S . -B build --preset urtest -DENABLE_EXAMPLE=OFF -DBUILD_EXPERIMENTAL_PLUGINS=OFF
+      - name: Build and run command-mode tests
+        run: |
+          cmake --build build --parallel 2
+          cmake --install build
+          build/tests/urtest.sh --no-run-in-container -v -k 'test_verify_plugin'
